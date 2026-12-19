@@ -3,12 +3,12 @@
 
 WITH cte AS(
     SELECT num, 
-   id - ROW_NUMBER() OVER(PARTITION BY num 
-                         ORDER BY id) diff
+    LAG(num) OVER(ORDER BY id) AS prev_num,
+    LEAD(num) OVER(ORDER BY id) AS next_num
     FROM Logs
 )
 
 SELECT DISTINCT num AS ConsecutiveNums
 FROM cte
-GROUP BY diff , num
-HAVING COUNT(*) >= 3
+WHERE num = prev_num
+AND num = next_num
